@@ -4,4 +4,4 @@ Project page for the Maintenance Actions Dataset (MAD) - an egocentric video dat
 
 
 
-Web page can be found [HERE](https://ai-computer-vision-bgu.github.io/MAD/)
+Web page can be found [HERE](https://Deep-Vision-Lab.github.io/MAD/)
