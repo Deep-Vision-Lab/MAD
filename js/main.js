@@ -1,692 +1,487 @@
-// ============================================
-// MAD - Maintenance Actions Dataset
-// Main JavaScript
-// ============================================
+'use strict';
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize all components
-    initNavbar();
-    initMobileMenu();
-    initSmoothScroll();
-    initStatCounter();
-    initScrollAnimations();
-    initScrollSpy();
-    initHeroVideoCarousel();
-    initExplorer();
-});
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const byId = id => document.getElementById(id);
 
-// ============================================
-// Navbar Scroll Effect
-// ============================================
-function initNavbar() {
-    const navbar = document.getElementById('navbar');
-    
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    });
+function node(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (className) el.className = className;
+  return el;
 }
 
-// ============================================
-// Mobile Menu Toggle
-// ============================================
-function initMobileMenu() {
-    const navToggle = document.getElementById('nav-toggle');
-    const navMenu = document.getElementById('nav-menu');
-    
-    navToggle.addEventListener('click', () => {
-        navToggle.classList.toggle('active');
-        navMenu.classList.toggle('active');
-    });
-    
-    // Close menu when clicking a link
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            navToggle.classList.remove('active');
-            navMenu.classList.remove('active');
-        });
-    });
+function svgNode(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+  return el;
 }
 
-// ============================================
-// Smooth Scroll for Navigation Links
-// ============================================
-function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                const navHeight = document.getElementById('navbar').offsetHeight;
-                const targetPosition = target.offsetTop - navHeight;
-                
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
+function choose(group, onPick) {
+  const buttons = all(group + ' button');
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    buttons.forEach(item => item.setAttribute('aria-pressed', item === btn));
+    onPick(btn.dataset);
+  }));
 }
 
-// ============================================
-// Animated Stat Counter
-// ============================================
-function initStatCounter() {
-    const statNumbers = document.querySelectorAll('.stat-number');
-    
-    const observerOptions = {
-        threshold: 0.5,
-        rootMargin: '0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const target = entry.target;
-                const finalValue = parseInt(target.dataset.target);
-                animateCounter(target, finalValue);
-                observer.unobserve(target);
-            }
-        });
-    }, observerOptions);
-    
-    statNumbers.forEach(stat => observer.observe(stat));
-}
-
-function animateCounter(element, target) {
-    const duration = 2000;
-    const start = 0;
-    const startTime = performance.now();
-    
-    function update(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        
-        // Easing function for smooth animation
-        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-        const current = Math.floor(easeOutQuart * target);
-        
-        element.textContent = current.toLocaleString();
-        
-        if (progress < 1) {
-            requestAnimationFrame(update);
-        } else {
-            // Check if this is the "Million Frames" stat
-            const label = element.nextElementSibling;
-            if (label && label.textContent.includes('Million')) {
-                element.textContent = target + 'M+';
-            } else {
-                element.textContent = target.toLocaleString() + '+';
-            }
-        }
+function initNavigation() {
+  const toggle = $('#nav-toggle');
+  const menu = $('#nav-menu');
+  function openMenu(open) {
+    menu.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+    toggle.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
+  }
+  toggle.onclick = () => {
+    openMenu(!menu.classList.contains('open'));
+    if (menu.classList.contains('open')) menu.querySelector('a').focus({preventScroll: true});
+  };
+  document.addEventListener('click', event => {
+    if (menu.classList.contains('open') && !toggle.contains(event.target)) openMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('open')) {
+      openMenu(false);
+      toggle.focus();
     }
-    
-    requestAnimationFrame(update);
+  });
+  $('.head').addEventListener('focusout', event => {
+    if (!$('.head').contains(event.relatedTarget)) openMenu(false);
+  });
+
+  const links = all('#nav-menu a');
+  const sections = links.map(link => $(link.hash));
+  let current = -1;
+  function highlight() {
+    const threshold = $('.site-header').offsetHeight + 60;
+    const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const index = bottom ? links.length - 1 :
+      sections.reduce((n, section, i) => section.getBoundingClientRect().top <= threshold ? i : n, 0);
+    if (current === index) return;
+    current = index;
+    links.forEach(link => link.removeAttribute('aria-current'));
+    links[index].setAttribute('aria-current', 'location');
+  }
+  window.addEventListener('scroll', highlight, { passive: true });
+  window.addEventListener('resize', highlight);
+  highlight();
 }
 
-// ============================================
-// Scroll Animations
-// ============================================
-function initScrollAnimations() {
-    const animatedElements = document.querySelectorAll(
-        '.news-card, .char-card, .stat-card, .download-card, .benchmark-card, .team-member'
-    );
-    
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-    
-    animatedElements.forEach((el, index) => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
-        observer.observe(el);
+// Featured callouts use the same 640 × 360 coordinate system as the source masks.
+// Each record has a target point and a label position for each visible entity.
+const featured = [
+  { id: 18156, title: 'Adjustable spanner on a vibratory plate', points: {
+    hands: [219, 150, 119, 94], tool: [348, 111, 485, 150], device: [301, 56, 207, 34] } },
+  { id: 10770, title: 'Measuring a PC with a tape measure', points: {
+    hands: [215, 165, 100, 135], tool: [337, 178, 247, 247], device: [427, 178, 519, 104] } },
+  { id: 9366, title: 'Hammer and scaffold board', points: {
+    hands: [320, 186, 265, 92], tool: [451, 140, 511, 84], device: [185, 207, 117, 146] } },
+  { id: 19501, title: 'Scissors and electronics', points: {
+    hands: [295, 134, 174, 104], tool: [444, 180, 532, 251], device: [388, 113, 496, 74] } },
+  { id: 12594, title: 'Screwdriver on a PC', points: {
+    hands: [359, 287, 231, 250], tool: [426, 234, 516, 163], device: [297, 129, 170, 90] } },
+];
+
+const roles = { hands: 'Hands', tool: 'Active tool', device: 'Device' };
+const displayNames = {
+  1: 'Adjustable spanner', 2: 'Allen key', 5: 'Pliers', 8: 'Tape measure',
+  12: 'Electric screwdriver', 17: 'Washing machine', 29: 'Scissors',
+};
+
+function categoryName(id) {
+  const { name } = madPreview.categories[id];
+  // Preserve unresolved IDs instead of guessing their meaning.
+  if (/^\d+$/.test(name)) return 'Tool label ' + name;
+  return displayNames[id] ?? name[0].toUpperCase() + name.slice(1);
+}
+
+const frameURL = frame => 'assets/explore/images_sample/' + encodeURIComponent(frame.file);
+
+function thumbnail(frame, alt, select) {
+  const btn = node('button', undefined, 'thumb');
+  const image = node('img');
+  image.alt = alt;
+  image.src = frameURL(frame);
+  btn.append(image);
+  btn.onclick = select;
+  return btn;
+}
+
+function draw(frameEl, frame, mode, hidden = new Set()) {
+  const overlay = frameEl.querySelector('svg.overlay');
+  overlay.replaceChildren();
+  if (mode === 'none') return;
+  // Render all masks before boxes so objects cannot cover another object's box.
+  for (const layer of ['masks', 'boxes']) {
+    if (mode !== 'both' && mode !== layer) continue;
+    frame.annotations.forEach(({category, path, box}, i) => {
+      if (hidden.has(i)) return;
+      const { role } = madPreview.categories[category];
+      if (layer === 'masks') {
+        overlay.append(svgNode('path', { d: path, class: role }));
+      } else if (box.length === 4) {
+        const [x, y, width, height] = box;
+        overlay.append(svgNode('rect', { x, y, width, height, class: role }));
+      }
     });
+  }
 }
 
-// ============================================
-// Copy Bibtex to Clipboard
-// ============================================
-function copyBibtex() {
-    const bibtex = document.querySelector('.citation-box code').textContent;
-    navigator.clipboard.writeText(bibtex).then(() => {
-        const btn = document.querySelector('.copy-btn');
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-        btn.style.background = '#28a745';
-        
-        setTimeout(() => {
-            btn.innerHTML = originalText;
-            btn.style.background = '';
-        }, 2000);
-    }).catch(err => {
-        console.error('Failed to copy:', err);
-    });
+function setPhoto(container, frame, description) {
+  const image = container.querySelector('img');
+  image.alt = description;
+  image.onload = () => container.classList.remove('missing');
+  image.onerror = () => container.classList.add('missing');
+  image.src = frameURL(frame);
 }
 
-// ============================================
-// Scroll Spy - Highlight Active Navigation Link
-// ============================================
-function initScrollSpy() {
-    const navLinks = document.querySelectorAll('.nav-link');
-    
-    // Get nav sections in order (only sections with corresponding nav links)
-    const navSections = ['about', 'stats', 'explore', 'download', 'benchmark', 'team'];
-    
-    function updateActiveLink() {
-        const scrollPosition = window.scrollY + 150;
-        
-        let current = '';
-        
-        // Check each nav section
-        for (let i = 0; i < navSections.length; i++) {
-            const sectionId = navSections[i];
-            const section = document.getElementById(sectionId);
-            
-            if (!section) continue;
-            
-            const sectionTop = section.offsetTop;
-            
-            // Get the next section's top (or page bottom)
-            let nextSectionTop = document.body.scrollHeight;
-            if (i + 1 < navSections.length) {
-                const nextSection = document.getElementById(navSections[i + 1]);
-                if (nextSection) {
-                    nextSectionTop = nextSection.offsetTop;
-                }
-            }
-            
-            // If we're between this section and the next, this is current
-            if (scrollPosition >= sectionTop && scrollPosition < nextSectionTop) {
-                current = sectionId;
-                break;
-            }
-        }
-        
-        // Handle hero/news area (before About - no active link)
-        const aboutSection = document.getElementById('about');
-        if (aboutSection && scrollPosition < aboutSection.offsetTop) {
-            current = '';
-        }
-        
-        // Update nav links
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            const href = link.getAttribute('href');
-            
-            if (href === `#${current}`) {
-                link.classList.add('active');
-            }
-        });
+function initFeatured() {
+  const panel = $('#feature-frame');
+  const markers = $('.markers');
+  const toggle = $('#feature-toggle');
+  const slides = featured.map(item => madPreview.images.find(frame => frame.id === item.id));
+  let index = 0;
+
+  function show(next) {
+    index = (next + slides.length) % slides.length;
+    const frame = slides[index];
+    const { points, title } = featured[index];
+    setPhoto(panel, frame, title);
+    draw(panel, frame, 'masks');
+    const lines = svgNode('svg', { viewBox: '0 0 640 360' });
+    markers.replaceChildren(lines);
+    for (const [role, [x1, y1, x2, y2]] of Object.entries(points)) {
+      lines.append(svgNode('line', { x1, y1, x2, y2, class: role }));
+      lines.append(svgNode('circle', { cx: x1, cy: y1, r: 4.3, class: role }));
+      const label = node('span', roles[role], role);
+      label.style.left = x2 / 640 * 100 + '%';
+      label.style.top = y2 / 360 * 100 + '%';
+      markers.append(label);
     }
-    
-    // Update on scroll with throttling for performance
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            requestAnimationFrame(() => {
-                updateActiveLink();
-                ticking = false;
-            });
-            ticking = true;
-        }
-    });
-    
-    // Update on load
-    updateActiveLink();
+    all('#filmstrip button').forEach((btn, i) => btn.setAttribute('aria-pressed', i === index));
+    $('#feature-status').textContent = title;
+  }
+  slides.forEach((frame, i) => {
+    $('#filmstrip').append(thumbnail(frame, featured[i].title, () => show(i)));
+  });
+  $('#feature-prev').onclick = () => show(index - 1);
+  $('#feature-next').onclick = () => show(index + 1);
+  toggle.onclick = () => {
+    const showMasks = toggle.getAttribute('aria-pressed') === 'false';
+    toggle.setAttribute('aria-pressed', showMasks);
+    panel.querySelector('.overlay').style.display = showMasks ? '' : 'none';
+    markers.hidden = !showMasks;
+  };
+  show(0);
 }
 
-// ============================================
-// Hero Video Carousel - Cycles Through Dataset Videos
-// ============================================
-function initHeroVideoCarousel() {
-    const videoElement = document.getElementById('hero-video');
-    
-    if (!videoElement) return;
-    
-    // List your video files here (add them to assets/videos/ folder)
-    const videos = [
-        'assets/videos/GH010195_web.mp4',
-        'assets/videos/GH012499_web.mp4',
-        'assets/videos/GH013456_web.mp4',
-        'assets/videos/GH013926_web.mp4',
-        'assets/videos/GH016142%281%29_web.mp4',  // URL encoded parentheses
-        'assets/videos/GH016196_web.mp4',
-        'assets/videos/GH016242_web.mp4',
-        'assets/videos/GH016282_web.mp4',
-        'assets/videos/GH017494_web.mp4',
-        'assets/videos/GOPR4110_web.mp4',
-        'assets/videos/plier_web.mp4',
-        'assets/videos/screwdriver%281%29_web.mp4',  // URL encoded parentheses
-        'assets/videos/uncover2hands_web.mp4'
-    ];
-    
-    let currentVideoIndex = 0;
-    
-    // Function to load and play a video
-    function loadVideo(index) {
-        const videoSrc = videos[index];
-        console.log('Loading video:', videoSrc);
-
-        // Fade out
-        videoElement.classList.add('fade-out');
-
-        setTimeout(() => {
-            // Remove old source and set new one
-            videoElement.src = videoSrc;
-
-            // Ensure video attributes are set for autoplay
-            videoElement.muted = true;
-            videoElement.playsInline = true;
-            videoElement.loop = false; // We handle looping manually
-            videoElement.preload = 'metadata';
-            videoElement.setAttribute('playsinline', '');
-            videoElement.setAttribute('webkit-playsinline', '');
-
-            // Handle load errors
-            videoElement.onerror = (e) => {
-                console.error('Video load error for:', videoSrc, e);
-                // Try next video
-                setTimeout(nextVideo, 500);
-            };
-
-            // When video can play, start it
-            videoElement.oncanplay = () => {
-                console.log('Video can play:', videoSrc);
-                const playPromise = videoElement.play();
-
-                if (playPromise !== undefined) {
-                    playPromise.then(() => {
-                        console.log('Video playing:', videoSrc);
-                        videoElement.classList.remove('fade-out');
-                    }).catch(err => {
-                        console.error('Video play error:', err);
-                        // Try next video
-                        setTimeout(nextVideo, 500);
-                    });
-                }
-            };
-
-            videoElement.load();
-        }, 500); // Wait for fade out
-    }
-    
-    // Function to move to next video
-    function nextVideo() {
-        currentVideoIndex = (currentVideoIndex + 1) % videos.length;
-        loadVideo(currentVideoIndex);
-    }
-    
-    // Don't load first video - it's already set in HTML src attribute
-    // Just ensure it can play
-    videoElement.muted = true;
-    videoElement.play().catch(function(e) {
-        console.log('Initial play failed:', e);
-    });
-    
-    // When video ends, move to next one
-    videoElement.addEventListener('ended', function() {
-        console.log('Video ended, moving to next');
-        nextVideo();
-    });
-    
-    // Change video every 3 seconds
-    setInterval(function() {
-        nextVideo();
-    }, 3000);
-    
-    console.log('Hero video carousel initialized');
-}
-
-// ============================================
-// Video Wall Animation (Legacy - if needed)
-// ============================================
-function initVideoWall() {
-    const cells = document.querySelectorAll('.video-cell');
-    
-    cells.forEach((cell, index) => {
-        // Add hover effect
-        cell.addEventListener('mouseenter', () => {
-            cell.style.transform = 'scale(1.1)';
-            cell.style.zIndex = '10';
-        });
-        
-        cell.addEventListener('mouseleave', () => {
-            cell.style.transform = 'scale(1)';
-            cell.style.zIndex = '1';
-        });
-    });
-}
-
-// ============================================
-// Explorer Section - Dataset Visualization (COCO Format)
-// ============================================
 function initExplorer() {
-    const randomBtn = document.getElementById('explore-random');
-    const prevBtn = document.getElementById('prev-image');
-    const nextBtn = document.getElementById('next-image');
-    const imageContainer = document.getElementById('explore-image-container');
-    const exploreImage = document.getElementById('explore-image');
-    const annotationCanvas = document.getElementById('annotation-canvas');
-    const imageCounter = document.getElementById('image-counter');
-    const filterCategory = document.getElementById('filter-category');
-    const filterAnnotation = document.getElementById('filter-annotation');
-    const annotationList = document.getElementById('annotation-list');
-    const galleryGrid = document.getElementById('gallery-grid');
-    
-    if (!randomBtn) return;
-    
-    // State
-    let cocoData = null;
-    let categories = {};
-    let annotationsByImage = {};
-    let currentImages = [];
-    let currentIndex = 0;
-    
-    // Color palette for categories
-    const colors = [
-        '#E94560', '#00D9FF', '#4CAF50', '#FF9800', '#9C27B0',
-        '#00BCD4', '#FFEB3B', '#795548', '#607D8B', '#E91E63',
-        '#3F51B5', '#8BC34A', '#FF5722', '#673AB7', '#009688'
-    ];
-    
-    // Load COCO format data
-    async function loadExplorerData() {
-        if (cocoData) return cocoData;
-        
-        try {
-            const response = await fetch('assets/explore/annotations_sample.json');
-            cocoData = await response.json();
-            
-            // Build category lookup
-            cocoData.categories.forEach((cat, i) => {
-                categories[cat.id] = {
-                    ...cat,
-                    color: colors[i % colors.length]
-                };
-            });
-            
-            // Build annotations by image lookup
-            cocoData.annotations.forEach(anno => {
-                if (!annotationsByImage[anno.image_id]) {
-                    annotationsByImage[anno.image_id] = [];
-                }
-                annotationsByImage[anno.image_id].push(anno);
-            });
-            
-            // Populate category filter
-            populateCategoryFilter();
-            
-            console.log('Explorer: Loaded', cocoData.images.length, 'images');
-            return cocoData;
-        } catch (err) {
-            console.error('Explorer: Failed to load data', err);
-            return null;
-        }
+  const panel = $('#sample-frame');
+  const select = $('#filter-category');
+  const gallery = $('#gallery');
+  const prev = $('#prev-image');
+  const next = $('#next-image');
+  const images = madPreview.images;
+  const hidden = new Set();
+  let filtered = images;
+  let index = 0;
+  let mode = 'both';
+  let galleryStart = -1;
+
+  for (const [key, title] of Object.entries(roles)) {
+    const group = node('optgroup');
+    group.label = title;
+    const ids = Object.keys(madPreview.categories)
+      .filter(id => madPreview.categories[id].role === key)
+      .sort((a,b) => categoryName(a).localeCompare(categoryName(b)));
+    for (const id of ids) {
+      const count = images.filter(frame => frame.annotations.some(a => a.category === +id)).length;
+      if (count) group.append(new Option(categoryName(id) + ' (' + count + ')', id));
     }
-    
-    function populateCategoryFilter() {
-        filterCategory.innerHTML = '<option value="all">All Categories</option>';
-        cocoData.categories.forEach(cat => {
-            const option = document.createElement('option');
-            option.value = cat.id;
-            option.textContent = cat.name;
-            filterCategory.appendChild(option);
-        });
-    }
-    
-    function filterImages() {
-        const categoryFilter = filterCategory.value;
-        
-        if (categoryFilter === 'all') {
-            return [...cocoData.images];
-        }
-        
-        // Filter images that have annotations with this category
-        const catId = parseInt(categoryFilter);
-        return cocoData.images.filter(img => {
-            const annos = annotationsByImage[img.id] || [];
-            return annos.some(a => a.category_id === catId);
-        });
-    }
-    
-    function displayImage(imageData) {
-        if (!imageData) return;
-        
-        const placeholder = imageContainer.querySelector('.placeholder-message');
-        if (placeholder) placeholder.style.display = 'none';
-        
-        // Build image URL (use images_sample for web demo)
-        const imageUrl = `assets/explore/images_sample/${imageData.file_name}`;
-        exploreImage.src = imageUrl;
-        exploreImage.style.display = 'block';
-        
-        // Update metadata
-        document.getElementById('meta-id').textContent = imageData.id;
-        document.getElementById('meta-filename').textContent = imageData.file_name;
-        document.getElementById('meta-size').textContent = `${imageData.width} × ${imageData.height}`;
-        
-        // Get annotations for this image
-        const imageAnnotations = annotationsByImage[imageData.id] || [];
-        
-        // Draw annotations when image loads
-        exploreImage.onload = () => {
-            drawAnnotations(imageAnnotations, imageData);
-        };
-        
-        // Update annotation list
-        updateAnnotationList(imageAnnotations);
-        
-        // Update counter
-        imageCounter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
-        
-        // Update nav buttons
-        prevBtn.disabled = currentIndex === 0;
-        nextBtn.disabled = currentIndex === currentImages.length - 1;
-    }
-    
-    function drawAnnotations(annotations, imageData) {
-        const ctx = annotationCanvas.getContext('2d');
-        const annotationType = filterAnnotation.value;
-        
-        // Get the actual rendered size and position of the image
-        const imgRect = exploreImage.getBoundingClientRect();
-        const containerRect = imageContainer.getBoundingClientRect();
-        
-        // Position canvas exactly over the image
-        annotationCanvas.style.left = (imgRect.left - containerRect.left) + 'px';
-        annotationCanvas.style.top = (imgRect.top - containerRect.top) + 'px';
-        annotationCanvas.width = imgRect.width;
-        annotationCanvas.height = imgRect.height;
-        
-        ctx.clearRect(0, 0, annotationCanvas.width, annotationCanvas.height);
-        
-        if (annotationType === 'none') return;
-        
-        const scaleX = imgRect.width / imageData.width;
-        const scaleY = imgRect.height / imageData.height;
-        
-        annotations.forEach(anno => {
-            const cat = categories[anno.category_id] || { name: 'unknown', color: '#E94560' };
-            
-            if (annotationType === 'both') {
-                // Draw both segmentation and bounding box
-                if (anno.segmentation && anno.segmentation.length > 0) {
-                    drawSegmentation(ctx, anno.segmentation, cat, scaleX, scaleY);
-                }
-                if (anno.bbox && anno.bbox.length === 4) {
-                    drawBoundingBox(ctx, anno.bbox, cat, scaleX, scaleY);
-                }
-            } else if (annotationType === 'segmentation' && anno.segmentation && anno.segmentation.length > 0) {
-                drawSegmentation(ctx, anno.segmentation, cat, scaleX, scaleY);
-            } else if (annotationType === 'bbox' && anno.bbox && anno.bbox.length === 4) {
-                drawBoundingBox(ctx, anno.bbox, cat, scaleX, scaleY);
-            }
-        });
-    }
-    
-    function drawBoundingBox(ctx, bbox, cat, scaleX, scaleY) {
-        const [x, y, w, h] = bbox;
-        ctx.strokeStyle = cat.color;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x * scaleX, y * scaleY, w * scaleX, h * scaleY);
-        
-        // Label background
-        ctx.fillStyle = cat.color;
-        const labelText = cat.name;
-        ctx.font = 'bold 12px Inter, sans-serif';
-        const textWidth = ctx.measureText(labelText).width;
-        ctx.fillRect(x * scaleX, y * scaleY - 18, textWidth + 8, 18);
-        
-        // Label text
-        ctx.fillStyle = 'white';
-        ctx.fillText(labelText, x * scaleX + 4, y * scaleY - 5);
-    }
-    
-    function drawSegmentation(ctx, segmentation, cat, scaleX, scaleY) {
-        segmentation.forEach(seg => {
-            // seg is array of points: [[x1,y1], [x2,y2], ...] or [x1,y1,x2,y2,...]
-            let points = [];
-            
-            if (Array.isArray(seg[0])) {
-                // Format: [[x1,y1], [x2,y2], ...]
-                points = seg;
-            } else {
-                // Format: [x1,y1,x2,y2,...] - convert to pairs
-                for (let i = 0; i < seg.length; i += 2) {
-                    points.push([seg[i], seg[i + 1]]);
-                }
-            }
-            
-            if (points.length < 3) return;
-            
-            ctx.fillStyle = cat.color + '50'; // 30% opacity
-            ctx.strokeStyle = cat.color;
-            ctx.lineWidth = 2;
-            
-            ctx.beginPath();
-            ctx.moveTo(points[0][0] * scaleX, points[0][1] * scaleY);
-            for (let i = 1; i < points.length; i++) {
-                ctx.lineTo(points[i][0] * scaleX, points[i][1] * scaleY);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-        });
-    }
-    
-    function updateAnnotationList(annotations) {
-        if (annotations.length === 0) {
-            annotationList.innerHTML = '<p class="no-annotations">No annotations</p>';
-            return;
-        }
-        
-        // Get unique categories only
-        const uniqueCategories = [...new Set(annotations.map(anno => anno.category_id))];
-        annotationList.innerHTML = uniqueCategories.map(catId => {
-            const cat = categories[catId] || { name: 'unknown', color: '#E94560' };
-            return `
-                <div class="annotation-item">
-                    <span class="annotation-color" style="background-color: ${cat.color}"></span>
-                    <span>${cat.name}</span>
-                </div>
-            `;
-        }).join('');
-    }
-    
-    // Populate gallery with thumbnails
-    function populateGallery(images) {
-        galleryGrid.innerHTML = '';
-        const thumbs = images.slice(0, 6);
-        
-        thumbs.forEach((img, i) => {
-            const div = document.createElement('div');
-            div.className = 'gallery-item';
-            div.innerHTML = `<img src="assets/explore/images_sample/${img.file_name}" alt="Sample ${i + 1}">`;
-            div.addEventListener('click', () => {
-                currentIndex = i;
-                displayImage(currentImages[currentIndex]);
-            });
-            galleryGrid.appendChild(div);
-        });
-    }
-    
-    // Event Listeners
-    randomBtn.addEventListener('click', async () => {
-        const data = await loadExplorerData();
-        if (!data) {
-            const placeholder = imageContainer.querySelector('.placeholder-message');
-            if (placeholder) {
-                placeholder.innerHTML = `
-                    <i class="fas fa-exclamation-circle"></i>
-                    <p>Failed to load annotations</p>
-                `;
-                placeholder.style.display = 'block';
-            }
-            return;
-        }
-        
-        currentImages = filterImages();
-        
-        if (currentImages.length === 0) {
-            return;
-        }
-        
-        // Random starting point
-        currentIndex = Math.floor(Math.random() * currentImages.length);
-        displayImage(currentImages[currentIndex]);
-        populateGallery(currentImages);
+    if (group.children.length) select.append(group);
+  }
+
+  function redraw() {
+    const frame = filtered[index];
+    draw(panel, frame, mode, hidden);
+    all('#entities input').forEach((input, i) => {
+      input.disabled = mode === 'none' || (mode === 'boxes' && !frame.annotations[i].box.length);
     });
-    
-    prevBtn.addEventListener('click', () => {
-        if (currentIndex > 0) {
-            currentIndex--;
-            displayImage(currentImages[currentIndex]);
-        }
+  }
+
+  function show(i) {
+    index = i;
+    const frame = filtered[index];
+    hidden.clear();
+    setPhoto(panel, frame, 'Sample ' + frame.id + ' with ' +
+      frame.annotations.map(a => categoryName(a.category)).join(', '));
+    $('#frame-id').textContent = frame.id;
+    $('#frame-file').textContent = frame.file;
+    $('#frame-save').href = frameURL(frame);
+    $('#image-counter').textContent = (index + 1) + ' / ' + filtered.length;
+    prev.disabled = index === 0;
+    next.disabled = index === filtered.length - 1;
+    $('#entities').replaceChildren();
+    frame.annotations.forEach(({category}, n) => {
+      const {role} = madPreview.categories[category];
+      const label = node('label', undefined, 'entity');
+      const description = node('span', categoryName(category));
+      description.append(node('small', role === 'hands' ? 'Mask' : roles[role] + ' · Mask and box'));
+      const checkbox = node('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = true;
+      checkbox.onchange = () => {
+        if (checkbox.checked) hidden.delete(n);
+        else hidden.add(n);
+        redraw();
+      };
+      label.append(node('i', undefined, role), description, checkbox);
+      $('#entities').append(label);
     });
-    
-    nextBtn.addEventListener('click', () => {
-        if (currentIndex < currentImages.length - 1) {
-            currentIndex++;
-            displayImage(currentImages[currentIndex]);
-        }
-    });
-    
-    filterAnnotation.addEventListener('change', () => {
-        if (currentImages[currentIndex]) {
-            const imageData = currentImages[currentIndex];
-            const imageAnnotations = annotationsByImage[imageData.id] || [];
-            drawAnnotations(imageAnnotations, imageData);
-        }
-    });
-    
-    filterCategory.addEventListener('change', async () => {
-        const data = await loadExplorerData();
-        if (!data) return;
-        
-        currentImages = filterImages();
-        if (currentImages.length > 0) {
-            currentIndex = 0;
-            displayImage(currentImages[currentIndex]);
-            populateGallery(currentImages);
-        }
-    });
-    
-    console.log('Explorer section initialized');
+    redraw();
+
+    const start = Math.min(Math.floor(index / 6) * 6, Math.max(0, filtered.length - 6));
+    if (start !== galleryStart) {
+      galleryStart = start;
+      gallery.replaceChildren(...filtered.slice(start, start + 6).map((item, k) =>
+        thumbnail(item, 'Show frame ' + item.id, () => show(start + k))));
+    }
+    all('#gallery button').forEach((btn, k) => btn.setAttribute('aria-pressed', start + k === index));
+  }
+
+  select.value = 'all';
+  select.onchange = () => {
+    filtered = select.value === 'all' ? images :
+      images.filter(frame => frame.annotations.some(item => item.category === Number(select.value)));
+    galleryStart = -1;
+    $('#random').disabled = filtered.length < 2;
+    show(0);
+  };
+  choose('#overlays', ({mode: picked}) => {
+    mode = picked;
+    redraw();
+  });
+  prev.onclick = () => show(index - 1);
+  next.onclick = () => show(index + 1);
+  $('#random').onclick = () => {
+    const step = 1 + Math.floor(Math.random() * (filtered.length - 1));
+    show((index + step) % filtered.length);
+  };
+  show(images.findIndex(frame => frame.id === 10770));
 }
 
+function initVideo() {
+  const clips = [
+    ['GH016142(1)', 'Working with a spanner'],
+    ['GH012499', 'Measuring a computer case'],
+    ['GH017494', 'Using a cordless driver'],
+    ['GH010195', 'Measuring a surface'],
+    ['GH013456', 'Working on a computer case'],
+    ['GH013926', 'Using a screwdriver'],
+    ['GH016196', 'Working on a machine'],
+    ['GH016242', 'Hammering a board'],
+    ['GH016282', 'Measuring equipment'],
+    ['GOPR4110', 'Working on a washing machine'],
+    ['plier', 'Working with electronics'],
+    ['screwdriver(1)', 'Using a hand tool'],
+    ['uncover2hands', 'Removing a cover'],
+  ];
+  const video = $('#clip');
+  let index = 0;
+  function change(step) {
+    index = (index + step + clips.length) % clips.length;
+    const [name, title] = clips[index];
+    $('#clip-title').textContent = title;
+    $('#clip-number').textContent = 'Clip ' + String(index + 1).padStart(2, '0') + ' / ' + clips.length;
+    video.src = 'assets/videos/' + name + '_web.mp4';
+    video.play().catch(() => { /* The native play button remains available. */ });
+  }
+  $('#clip-prev').onclick = () => change(-1);
+  $('#clip-next').onclick = () => change(1);
+  new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) video.pause();
+  }).observe(video);
+}
+
+function bar(label, value, max = 100) {
+  const row = node('div', label, 'bar');
+  row.style.setProperty('--value', value / max * 100 + '%');
+  row.append(node('span'), node('b', value + (max === 100 ? '%' : '')));
+  return row;
+}
+
+function initCharts() {
+  const charts = {
+    coverage: ['Share of annotated frames containing each entity', 100,
+      [['Hands', 95.1], ['Active tool', 91.1], ['Device', 78.9], ['All three', 69.9]]],
+    hands: ['Share of clips by number of hands used', 100,
+      [['One hand', 37.2], ['Two hands', 62.8]]],
+    sites: ['Number of recording locations by setting', 5,
+      [['Workshop', 5], ['Home / DIY', 4], ['Industrial', 3], ['Outdoor', 3]]],
+  };
+  function render({chart}) {
+    const [description, max, rows] = charts[chart];
+    $('#chart').replaceChildren(node('p', description));
+    for (const [label, value] of rows) $('#chart').append(bar(label, value, max));
+  }
+  choose('#chart-tabs', render);
+  render({chart: 'coverage'});
+
+  const models = $('#compare-model');
+  madResults.seen.slice(1).forEach(([name]) => models.add(new Option(name, name)));
+  function compare() {
+    const chart = $('#comparison-bars');
+    chart.replaceChildren();
+    for (const [label, column] of [['Verb', 1], ['Noun', 4]]) {
+      const group = node('div');
+      group.append(node('strong', label));
+      for (const key of ['seen', 'unseen']) {
+        const rows = madResults[key].slice(1).filter(row => !models.value || row[0] === models.value);
+        const mean = rows.reduce((sum, row) => sum + Number(row[column]), 0) / rows.length;
+        group.append(bar(key === 'seen' ? 'Seen' : 'Unseen', mean.toFixed(2)));
+      }
+      chart.append(group);
+    }
+  }
+  models.onchange = compare;
+  compare();
+}
+
+function initBenchmarks() {
+  const captions = {
+    detection: 'MAD-Spatial · Detection results · Table 6',
+    segmentation: 'MAD-Spatial · Segmentation results · Table 7',
+    seen: 'MAD-Full · Seen combinations · Table 8',
+    unseen: 'MAD-Full · Unseen combinations · Table 8',
+    spatial: 'MAD-Spatial · RGB alone → RGB with spatial masks · Table 9',
+  };
+  const notes = {
+    detection: 'AP is average precision. AP50 and AP75 use overlap thresholds of 0.50 and 0.75. Scores are percentages except for frames per second (FPS).',
+    segmentation: 'AP is mask average precision across IoU thresholds from 0.50 to 0.95. mIoU is mean intersection over union. All scores are percentages.',
+    recognition: 'Top-1 and Top-5 measure accuracy. mCA is mean per-class accuracy. All scores are percentages.',
+  };
+  const table = $('#scores');
+  let recognition = 'seen';
+
+  function render(key) {
+    const [head, ...rows] = madResults[key];
+    const paired = key === 'spatial';
+    const max = head.map((_, i) => Math.max(...rows.map(row => Number(row[i]))));
+    $('#result-caption').textContent = captions[key];
+    $('#score-note').textContent = notes[key] ?? notes.recognition;
+    table.replaceChildren();
+    const header = table.createTHead().insertRow();
+    const body = table.createTBody();
+    function populate() {
+      body.replaceChildren();
+      for (const row of rows) {
+        const tr = body.insertRow();
+        const label = node('th', row[0]);
+        label.scope = 'row';
+        tr.append(label);
+        for (let i = 1; i < row.length; i++) {
+          const cell = tr.insertCell();
+          cell.textContent = row[i];
+          if (Number(row[i]) === max[i]) cell.className = 'best';
+        }
+      }
+    }
+    head.forEach((name, i) => {
+      const th = node('th');
+      th.scope = 'col';
+      header.append(th);
+      if (paired || i === 0) {
+        th.textContent = name;
+        return;
+      }
+      const sort = node('button', name, 'sort');
+      sort.setAttribute('aria-label', 'Sort by ' + name);
+      sort.onclick = () => {
+        const ascending = th.getAttribute('aria-sort') === 'descending';
+        for (const cell of header.cells) cell.removeAttribute('aria-sort');
+        th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+        rows.sort((a, b) => ascending ? a[i] - b[i] : b[i] - a[i]);
+        populate();
+      };
+      th.append(sort);
+    });
+    populate();
+    table.parentElement.scrollLeft = 0;
+  }
+  choose('.task-tabs', ({task}) => {
+    for (const panel of all('.task')) panel.hidden = panel.id !== task;
+    render(task === 'recognition' ? recognition : task);
+  });
+  choose('#protocols', ({result}) => {
+    recognition = result;
+    render(result);
+  });
+  render('detection');
+}
+
+function initResources() {
+  // The supplied manuscript is a local working copy. Set a release URL once public.
+  const publicPaperURL = '';
+  const local = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const pdf = $('#pdf');
+  const readPaper = $('[data-paper]');
+  function linkPaper(url) {
+    readPaper.lastChild.textContent = ' Read paper';
+    pdf.href = url;
+    pdf.hidden = false;
+    readPaper.href = url;
+    readPaper.target = '_blank';
+    readPaper.rel = 'noopener';
+  }
+  if (publicPaperURL) linkPaper(publicPaperURL);
+  else if (local) {
+    const path = 'MAD%20(3).pdf';
+    if (location.protocol === 'file:') linkPaper(path);
+    else fetch(path, { method: 'HEAD' }).then(response => {
+      if (response.ok && response.headers.get('content-type')?.includes('application/pdf')) linkPaper(path);
+    }).catch(() => {});
+  }
+
+  const box = $('#lightbox');
+  all('[data-enlarge]').forEach(btn => {
+    btn.onclick = () => {
+      const source = byId(btn.dataset.enlarge);
+      const image = source.querySelector('img');
+      box.querySelector('img').src = image.src;
+      box.querySelector('img').alt = image.alt;
+      box.querySelector('.overlay').replaceWith(source.querySelector('.overlay').cloneNode(true));
+      box.showModal();
+    };
+  });
+  all('dialog').forEach(dialog => {
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog) {
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      }
+    });
+  });
+  $('#citation').onclick = () => {
+    $('#copy-result').textContent = '';
+    $('#cite-dialog').showModal();
+  };
+  $('#copy-citation').onclick = async () => {
+    const code = $('#bibtex');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      $('#copy-result').textContent = 'Copied to clipboard.';
+    } catch {
+      window.getSelection().selectAllChildren(code);
+      $('#copy-result').textContent = 'Citation selected. Use your device’s copy command.';
+    }
+  };
+}
+
+initNavigation();
+initVideo();
+initCharts();
+initBenchmarks();
+initResources();
+initFeatured();
+initExplorer();
