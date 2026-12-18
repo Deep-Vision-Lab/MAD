@@ -1,0 +1,446 @@
+{
+  "pairs": [
+    [
+      7349,
+      7371
+    ],
+    [
+      6652,
+      6716
+    ],
+    [
+      6411,
+      1625
+    ],
+    [
+      2181,
+      2170
+    ],
+    [
+      7333,
+      7339
+    ],
+    [
+      7246,
+      7304
+    ],
+    [
+      6469,
+      1540
+    ],
+    [
+      8013,
+      4641
+    ],
+    [
+      8348,
+      8810
+    ],
+    [
+      6217,
+      6260
+    ]
+  ],
+  "videos": [
+    {
+      "id": 837,
+      "action": "Piping",
+      "tool": "wrench",
+      "device": "PC",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 1292,
+      "action": "Hammering",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 2
+    },
+    {
+      "id": 1433,
+      "action": "Pull",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 2
+    },
+    {
+      "id": 1440,
+      "action": "Hammering",
+      "tool": "Cross Pein Hammer",
+      "device": "PC",
+      "component": "",
+      "hands": 1
+    },
+    {
+      "id": 1445,
+      "action": "Pull",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 1
+    },
+    {
+      "id": 1461,
+      "action": "Hammering",
+      "tool": "Cross Pein Hammer",
+      "device": "PC",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1540,
+      "action": "Pull",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 2
+    },
+    {
+      "id": 1625,
+      "action": "Hammering",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 2
+    },
+    {
+      "id": 1662,
+      "action": "Unplug",
+      "tool": "",
+      "device": "PC",
+      "component": "Cable",
+      "hands": 2
+    },
+    {
+      "id": 1741,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "TV",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1748,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "remote control",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1757,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "Headset",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1784,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "Toaster",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1797,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "PC",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1800,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "socket",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1816,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "Electric Kettle",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1832,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "Printer",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 1931,
+      "action": "Piping",
+      "tool": "adjustable spanner",
+      "device": "Flood Light",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 1956,
+      "action": "Piping",
+      "tool": "ratchet",
+      "device": "Washing Machine",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 1998,
+      "action": "Piping",
+      "tool": "ratchet",
+      "device": "Washing Machine",
+      "component": "Bolt",
+      "hands": 1
+    },
+    {
+      "id": 2079,
+      "action": "Piping",
+      "tool": "ratchet",
+      "device": "Flood Light",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 2170,
+      "action": "Piping",
+      "tool": "wrench",
+      "device": "vibratory plate",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 2177,
+      "action": "Piping",
+      "tool": "wrench",
+      "device": "vibratory plate",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 2181,
+      "action": "Piping",
+      "tool": "wrench",
+      "device": "vibratory plate",
+      "component": "Bolt",
+      "hands": 1
+    },
+    {
+      "id": 2232,
+      "action": "Screw in",
+      "tool": "allen",
+      "device": "3D Printer",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 2259,
+      "action": "Piping",
+      "tool": "ratchet",
+      "device": "Engine",
+      "component": "Bolt",
+      "hands": 2
+    },
+    {
+      "id": 2995,
+      "action": "Screw in",
+      "tool": "screwdriver",
+      "device": "PC",
+      "component": "Screw",
+      "hands": 1
+    },
+    {
+      "id": 3818,
+      "action": "Screw out",
+      "tool": "screwdriver",
+      "device": "PC",
+      "component": "Screw",
+      "hands": 1
+    },
+    {
+      "id": 4606,
+      "action": "Unplug",
+      "tool": "",
+      "device": "PC",
+      "component": "Cable",
+      "hands": 2
+    },
+    {
+      "id": 4641,
+      "action": "Plug",
+      "tool": "",
+      "device": "PC",
+      "component": "Cable",
+      "hands": 2
+    },
+    {
+      "id": 4818,
+      "action": "Screw in",
+      "tool": "screwdriver",
+      "device": "PC",
+      "component": "Screw",
+      "hands": 2
+    },
+    {
+      "id": 6217,
+      "action": "Cut",
+      "tool": "End Plier",
+      "device": "Microwave",
+      "component": "Wires",
+      "hands": 1
+    },
+    {
+      "id": 6260,
+      "action": "Cut",
+      "tool": "End Plier",
+      "device": "Microwave",
+      "component": "Wires",
+      "hands": 2
+    },
+    {
+      "id": 6327,
+      "action": "Hammering",
+      "tool": "Claw Hammer",
+      "device": "Coffe Machine",
+      "component": "",
+      "hands": 1
+    },
+    {
+      "id": 6335,
+      "action": "Hammering",
+      "tool": "Cross Pein Hammer",
+      "device": "Microwave",
+      "component": "",
+      "hands": 1
+    },
+    {
+      "id": 6342,
+      "action": "Hammering",
+      "tool": "Claw Hammer",
+      "device": "Washing Machine",
+      "component": "Door",
+      "hands": 1
+    },
+    {
+      "id": 6411,
+      "action": "Hammering",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 1
+    },
+    {
+      "id": 6469,
+      "action": "Pull",
+      "tool": "Claw Hammer",
+      "device": "scaffold board",
+      "component": "Nail",
+      "hands": 1
+    },
+    {
+      "id": 6652,
+      "action": "Measure",
+      "tool": "Ruler",
+      "device": "Washing Machine",
+      "component": "",
+      "hands": 1
+    },
+    {
+      "id": 6658,
+      "action": "Measure",
+      "tool": "tapemeasure",
+      "device": "Coffe Machine",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 6716,
+      "action": "Measure",
+      "tool": "Ruler",
+      "device": "Washing Machine",
+      "component": "",
+      "hands": 2
+    },
+    {
+      "id": 7246,
+      "action": "Screw out",
+      "tool": "screwdriver",
+      "device": "Microwave",
+      "component": "Screw",
+      "hands": 1
+    },
+    {
+      "id": 7304,
+      "action": "Screw out",
+      "tool": "screwdriver",
+      "device": "Microwave",
+      "component": "Screw",
+      "hands": 2
+    },
+    {
+      "id": 7333,
+      "action": "Screw in",
+      "tool": "allen",
+      "device": "Washing Machine",
+      "component": "Screw",
+      "hands": 1
+    },
+    {
+      "id": 7339,
+      "action": "Screw in",
+      "tool": "allen",
+      "device": "Washing Machine",
+      "component": "Screw",
+      "hands": 2
+    },
+    {
+      "id": 7349,
+      "action": "Screw",
+      "tool": "electric screwdriver",
+      "device": "Fan",
+      "component": "Screw",
+      "hands": 1
+    },
+    {
+      "id": 7371,
+      "action": "Screw",
+      "tool": "electric screwdriver",
+      "device": "Fan",
+      "component": "Screw",
+      "hands": 2
+    },
+    {
+      "id": 8013,
+      "action": "Plug",
+      "tool": "",
+      "device": "PC",
+      "component": "USB Cable",
+      "hands": 1
+    },
+    {
+      "id": 8348,
+      "action": "Open",
+      "tool": "",
+      "device": "Laptop",
+      "component": "",
+      "hands": 1
+    },
+    {
+      "id": 8810,
+      "action": "Open",
+      "tool": "",
+      "device": "Laptop",
+      "component": "",
+      "hands": 2
+    }
+  ]
+}

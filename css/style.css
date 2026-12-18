@@ -142,7 +142,24 @@ select { height: 42px; max-width: 100%; font-size: 14px; font-weight: 500; paddi
 #random { margin-left: auto }
 .viewer-layout { display: grid; grid-template-columns: 2.4fr 1fr; gap: clamp(24px, 3vw, 52px) }
 .viewer-layout > *, .hero-layout > *, .split > * { min-width: 0 }
-.frame-controls { justify-content: center; gap: 18px; margin: 18px 0 }
+.frame-controls { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; margin: 16px 0 }
+.viewer-action { display: inline-flex; align-items: center; justify-self: start; justify-content: center; gap: 7px; min-height: 40px; min-width: 40px; border-radius: 8px; padding-inline: 10px; font-size: 14px; font-weight: 550; color: var(--muted) }
+.viewer-action:last-child { justify-self: end }
+.viewer-action[aria-pressed=true], .viewer-action:hover:enabled { color: var(--blue); background: #edf5ff }
+#frame-link { font: 13px var(--mono); display: block; padding: 10px; width: 100%; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 6px }
+#link-status:not(:empty) { text-align: right; margin: -6px 0 12px; color: var(--blue); font-size: 13px }
+.frame-downloads { display: flex; gap: 10px 20px; flex-wrap: wrap }
+.frame-downloads .text-link, #export-results { font-size: 14px; gap: 6px; min-height: 32px }
+.frame-downloads .icon, #export-results .icon { width: 17px; height: 17px }
+#export-note { margin-top: 5px; font-size: 13px }
+#frame-divider { position: absolute; inset: 0 }
+.frame:has(> #frame-divider:not([hidden])) .overlay { clip-path: inset(0 0 0 var(--split-at)) }
+#split-position { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; appearance: none; cursor: ew-resize; touch-action: pan-y }
+#split-position::-webkit-slider-thumb { appearance: none; width: 1px; height: 100% }
+#split-position::-moz-range-thumb { width: 1px; border: 0 }
+.divider-line { pointer-events: none; position: absolute; inset: 0 auto 0 var(--split-at); width: 2px; transform: translateX(-1px); background: white; box-shadow: 0 0 4px #071830aa }
+.divider-line span { position: absolute; display: grid; place-items: center; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; color: #192532; background: white; border-radius: 50%; box-shadow: 0 2px 9px #07183066; font-size: 21px }
+#split-position:focus-visible + .divider-line span { outline: 3px solid #1455c5; outline-offset: 2px }
 #image-counter { font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 550; min-width: 5.8em; text-align: center }
 #gallery { display: flex; padding: 3px; gap: clamp(8px, 1.2vw, 18px) }
 #gallery .thumb { max-width: 16% }
@@ -188,6 +205,8 @@ details p { max-width: 90ch; font-size: 15px }
 .comparison .bar:last-child span::before { background: #11866e }
 .result { margin-top: 28px }
 .result figcaption { color: var(--blue); font-size: 14px; font-weight: 600; margin-bottom: 12px }
+.result .between { flex-wrap: wrap; gap: 5px 16px }
+#export-results { flex-shrink: 0 }
 .scroll-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px }
 .scroll-table tr > :first-child { background: white; position: sticky; left: 0; z-index: 1; border-right: 1px solid #e7ebf2 }
 .scroll-table thead tr > :first-child { background: var(--tint) }
@@ -318,6 +337,11 @@ pre { padding: 20px; background: var(--tint); border-radius: 10px; white-space: 
   th, td { padding: 12px 9px }
 }
 @media (max-width: 500px) {
+  .viewer-action { padding: 0 }
+  .viewer-action span { display: none }
+  .frame-controls { margin-block: 10px; gap: 5px }
+  .divider-line span { width: 30px; height: 30px; font-size: 18px }
+  #image-counter { min-width: 5em; font-size: 13px }
   .brand { font-size: 24px; gap: 6px }
   .brand img { width: 32px }
   .github { padding-inline: 10px; font-size: 13px }
@@ -400,6 +424,8 @@ sup { font-size: .65em; line-height: 0; color: var(--ink); margin-left: 2px }
 #filmstrip .thumb[aria-pressed=true] { box-shadow: 0 0 0 2px white, 0 0 0 4px var(--blue) }
 .teaser figcaption { font-size: 15px; line-height: 1.55; margin-top: 19px; color: var(--muted); text-wrap: balance }
 .teaser strong { font-weight: 600; color: var(--ink) }
+#inspect-feature { display: flex; width: fit-content; margin: 12px auto 0; font-size: 14px; gap: 5px }
+#inspect-feature .icon { width: 16px }
 /* Paper sections */
 .section { padding-block: 56px }
 .reading { max-width: 768px }
@@ -458,8 +484,8 @@ footer span a:hover { text-decoration: underline }
   .authors { font-size: 17px; margin-top: 18px; line-height: 1.45 }
   .affiliations { font-size: 14px; line-height: 1.5; gap: 3px; text-wrap: balance }
   .credits { font-size: 12px; margin-top: 10px }
-  .actions { width: fit-content; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px }
-  .actions a { height: 38px; padding: 0 14px; font-size: 14px; gap: 6px }
+  .actions { max-width: 395px; gap: 8px; margin-top: 20px }
+  .actions a { flex: 0 0 calc((100% - 16px) / 3); height: 38px; padding: 0 6px; font-size: 14px; gap: 6px }
   .teaser { margin-top: 28px }
   .teaser figcaption { margin-top: 17px; font-size: 14px }
   .markers span { font-size: clamp(10px, 2.6vw, 13px) }
@@ -487,4 +513,68 @@ footer span a:hover { text-decoration: underline }
   .actions a { font-size: 12px; gap: 4px }
   .actions .icon { width: 15px }
   .markers span { font-size: 9px }
+}
+
+/* Paired examples from the clip labels */
+.collection-intro, #videos > p { margin-inline: auto; max-width: 760px; text-align: center; text-wrap: pretty }
+#about-title { margin-bottom: 16px }
+#videos { margin-top: 38px; text-align: center }
+#videos > h3 { font-size: 25px; margin-bottom: 10px }
+#videos > p { margin-top: 10px }
+.pair-controls, .clip-heading, .clip-links, .frame-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.pair-controls { margin-block: 24px 16px; padding-block: 16px; border-block: 1px solid var(--line) }
+#clip-number, .clip-id, #frame-source { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px }
+#clip-number { margin-right: auto; padding-left: 8px }
+#play-pair { min-width: 139px }
+#play-pair .icon { width: 16px; height: 16px }
+#clip-picker { min-width: 255px }
+.pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px }
+.clip-card { min-width: 0; text-align: left }
+.clip-heading { margin-bottom: 12px }
+.clip-heading strong { font-weight: 600; font-size: 18px; letter-spacing: -.02em }
+.clip-card video { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #101726; object-fit: contain }
+.clip-label, #frame-tuple { font: 500 15px/1.55 var(--mono); letter-spacing: -.035em; color: #253953; overflow-wrap: anywhere }
+.clip-label { margin-top: 14px; display: block }
+.clip-label b, #frame-tuple b { background: #e3efff; padding: 2px 5px; color: #0d559b; border-radius: 4px }
+.clip-links { margin-top: 7px }
+.clip-links a { gap: 6px; min-height: 32px; font-size: 14px }
+.clip-links .icon { width: 17px; height: 17px }
+.clip-save { margin-left: auto }
+#videos .tuple-key { border-top: 1px solid var(--line); max-width: none; padding-top: 20px; font-size: 14px; margin-top: 20px }
+.tuple-key code { font-family: var(--mono); color: var(--ink) }
+#videos > .text-link { margin-top: 10px; font-size: 14px; line-height: 1.6 }
+#pair-status:empty { display: none }
+#pair-status { color: #a63a26 }
+
+/* Masks, object boxes and the two palm slots are independent layers. */
+.palm { color: #ff71ce }
+.other { color: #b095ff }
+.overlay rect.palm { stroke-width: 2.5; stroke-dasharray: 7 3; filter: drop-shadow(0 1px 1px #46052e80) }
+.frame-summary { justify-content: start; flex-wrap: wrap; margin: -4px 0 18px; gap: 8px 20px }
+#frame-source { font-size: 13px; font-weight: 550 }
+#frame-tuple { font-size: 14px }
+#entities { gap: 6px; margin-block: 16px }
+.entity { padding: 7px 11px }
+.metadata { margin-block: 14px }
+.metadata div { padding-block: 5px }
+#frame-file { font-size: 12px }
+@media (max-width: 950px) {
+  #clip-picker { min-width: 0 }
+  .clip-label { font-size: 14px }
+  .pair-grid { gap: 18px }
+  #filter-category { max-width: 230px }
+}
+@media (max-width: 760px) {
+  .pair-controls { flex-wrap: wrap; gap: 12px }
+  .pair-controls .arrows { width: 100% }
+  #clip-picker { flex: 1; width: 0; font-size: 14px }
+  #clip-number { padding-left: 0 }
+  .pair-grid { grid-template-columns: 1fr; gap: 24px }
+  .clip-label { margin-top: 10px; font-size: 13.5px }
+  #filter-category { max-width: none }
+  .clip-links { margin-top: 4px }
+  .frame-summary { display: grid }
+  #frame-tuple { font-size: 13px }
+  #videos > h3 { font-size: 22px }
+  #videos { margin-top: 28px }
 }

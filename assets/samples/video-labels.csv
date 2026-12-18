@@ -1,0 +1,21 @@
+id,action,tool,device,component,hands
+7349,Screw,electric screwdriver,Fan,Screw,1
+7371,Screw,electric screwdriver,Fan,Screw,2
+6652,Measure,Ruler,Washing Machine,,1
+6716,Measure,Ruler,Washing Machine,,2
+6411,Hammering,Claw Hammer,scaffold board,Nail,1
+1625,Hammering,Claw Hammer,scaffold board,Nail,2
+2181,Piping,wrench,vibratory plate,Bolt,1
+2170,Piping,wrench,vibratory plate,Bolt,2
+7333,Screw in,allen,Washing Machine,Screw,1
+7339,Screw in,allen,Washing Machine,Screw,2
+7246,Screw out,screwdriver,Microwave,Screw,1
+7304,Screw out,screwdriver,Microwave,Screw,2
+6469,Pull,Claw Hammer,scaffold board,Nail,1
+1540,Pull,Claw Hammer,scaffold board,Nail,2
+8013,Plug,,PC,USB Cable,1
+4641,Plug,,PC,Cable,2
+8348,Open,,Laptop,,1
+8810,Open,,Laptop,,2
+6217,Cut,End Plier,Microwave,Wires,1
+6260,Cut,End Plier,Microwave,Wires,2

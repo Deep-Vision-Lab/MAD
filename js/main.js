@@ -71,32 +71,41 @@ function initNavigation() {
 // Featured callouts use the same 640 × 360 coordinate system as the source masks.
 // Each record has a target point and a label position for each visible entity.
 const featured = [
-  { id: 18156, title: 'Adjustable spanner on a vibratory plate', points: {
-    hands: [219, 150, 119, 94], tool: [348, 111, 485, 150], device: [301, 56, 207, 34] } },
-  { id: 10770, title: 'Measuring a PC with a tape measure', points: {
-    hands: [215, 165, 100, 135], tool: [337, 178, 247, 247], device: [427, 178, 519, 104] } },
-  { id: 9366, title: 'Hammer and scaffold board', points: {
-    hands: [320, 186, 265, 92], tool: [451, 140, 511, 84], device: [185, 207, 117, 146] } },
-  { id: 19501, title: 'Scissors and electronics', points: {
-    hands: [295, 134, 174, 104], tool: [444, 180, 532, 251], device: [388, 113, 496, 74] } },
-  { id: 12594, title: 'Screwdriver on a PC', points: {
-    hands: [359, 287, 231, 250], tool: [426, 234, 516, 163], device: [297, 129, 170, 90] } },
+  { id: 19560089, title: 'Using a ratchet on a washing machine',
+    alt: 'Using a ratchet on a washing machine with a hammer, pliers and an adjustable wrench nearby', points: {
+    hands: [232, 252, 93, 213], tool: [439, 106, 322, 43], device: [348, 222, 462, 289] } },
+  { id: 12920063, title: 'Hammering a nail into a scaffold board',
+    alt: 'Driving a nail with a claw hammer beside a cordless drill on the board', points: {
+    hands: [270, 208, 110, 247], tool: [385, 184, 510, 130], device: [213, 134, 125, 78] } },
+  { id: 48180025, title: 'Tightening a screw on a PC case',
+    alt: 'Holding a screwdriver against the back of a PC while pliers rest on the desk', points: {
+    hands: [306, 156, 155, 114], tool: [325, 215, 464, 265], device: [465, 111, 279, 46] } },
+  { id: 21770127, title: 'Using a wrench on a vibratory plate',
+    alt: 'Turning a bolt with a wrench while a second wrench lies on the bench', points: {
+    hands: [270, 139, 95, 117], tool: [421, 154, 528, 128], device: [383, 78, 251, 44] } },
+  { id: 66580041, title: 'Measuring the width of a coffee machine', points: {
+    hands: [135, 222, 95, 117], tool: [375, 185, 471, 92], device: [319, 119, 264, 46] } },
 ];
+const featuredFrames = featured.map(item => madPreview.images.find(frame => frame.id === item.id));
 
-const roles = { hands: 'Hands', tool: 'Active tool', device: 'Device' };
-const displayNames = {
-  1: 'Adjustable spanner', 2: 'Allen key', 5: 'Pliers', 8: 'Tape measure',
-  12: 'Electric screwdriver', 17: 'Washing machine', 29: 'Scissors',
-};
+const roles = { hands: 'Hands', palm: 'Palm boxes', tool: 'Active tool', device: 'Serviced device', other: 'Other objects' };
 
-function categoryName(id) {
-  const { name } = madPreview.categories[id];
-  // Preserve unresolved IDs instead of guessing their meaning.
-  if (/^\d+$/.test(name)) return 'Tool label ' + name;
-  return displayNames[id] ?? name[0].toUpperCase() + name.slice(1);
+// Correct the typo only for display. Exports retain the database spelling.
+function deviceName(name) {
+  return name === 'Coffe Machine' ? 'Coffee machine' : name;
 }
 
-const frameURL = frame => 'assets/explore/images_sample/' + encodeURIComponent(frame.file);
+function categoryName(id) {
+  const name = deviceName(madPreview.categories[id].name);
+  const names = { allen: 'Allen key', tapemeasure: 'Tape measure' };
+  return names[name] ?? name[0].toUpperCase() + name.slice(1);
+}
+
+function setTuple(target, { action, tool, device, hands }) {
+  target.replaceChildren('<' + [action, tool || 'None', deviceName(device)].join(', ') + ', ', node('b', hands), '>');
+}
+
+const frameURL = frame => 'assets/samples/frames/' + encodeURIComponent(frame.file_name);
 
 function thumbnail(frame, alt, select) {
   const btn = node('button', undefined, 'thumb');
@@ -106,6 +115,58 @@ function thumbnail(frame, alt, select) {
   btn.append(image);
   btn.onclick = select;
   return btn;
+}
+
+function saveText(name, type, contents) {
+  const link = node('a');
+  link.href = URL.createObjectURL(new Blob([contents], { type }));
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+// Preview paths are simplified. Downloads always use the original polygons.
+async function frameAnnotations(frame) {
+  const url = $('#sample-json').href;
+  const match = rows => rows.filter(row => row.image_id === frame.id);
+  const complete = rows => rows.length === frame.annotations.length &&
+    rows.every((row, i) => row.category_id === frame.annotations[i].category);
+  if (frame.range) {
+    try {
+      const response = await fetch(url, { headers: { Range: 'bytes=' + frame.range.join('-') } });
+      // A server without range support may return the entire file.
+      if (response.status === 200) {
+        const rows = match((await response.json()).annotations);
+        if (complete(rows)) return rows;
+      }
+      if (response.status === 206) {
+        const rows = match(JSON.parse('[' + await response.text() + ']'));
+        if (complete(rows)) return rows;
+      }
+    } catch {
+      // Retry without offsets if the host encodes or reformats the JSON.
+    }
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Sample unavailable');
+  const rows = match((await response.json()).annotations);
+  if (!complete(rows)) throw new Error('Mismatched sample');
+  return rows;
+}
+
+function explorerURL(frame, { mode = 'masks', category = 'all', split, hidden = [] }) {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = 'explore';
+  url.searchParams.set('frame', frame.id);
+  url.searchParams.set('overlay', mode);
+  if (category !== 'all') url.searchParams.set('category', category);
+  if (split != null) url.searchParams.set('split', split);
+  // A frame may have multiple layers in the same category.
+  if (hidden.length) url.searchParams.set('hidden', hidden.join(','));
+  return url;
 }
 
 function draw(frameEl, frame, mode, hidden = new Set()) {
@@ -118,9 +179,9 @@ function draw(frameEl, frame, mode, hidden = new Set()) {
     frame.annotations.forEach(({category, path, box}, i) => {
       if (hidden.has(i)) return;
       const { role } = madPreview.categories[category];
-      if (layer === 'masks') {
+      if (layer === 'masks' && path) {
         overlay.append(svgNode('path', { d: path, class: role }));
-      } else if (box.length === 4) {
+      } else if (layer === 'boxes' && box.length === 4) {
         const [x, y, width, height] = box;
         overlay.append(svgNode('rect', { x, y, width, height, class: role }));
       }
@@ -140,14 +201,13 @@ function initFeatured() {
   const panel = $('#feature-frame');
   const markers = $('.markers');
   const toggle = $('#feature-toggle');
-  const slides = featured.map(item => madPreview.images.find(frame => frame.id === item.id));
   let index = 0;
 
   function show(next) {
-    index = (next + slides.length) % slides.length;
-    const frame = slides[index];
-    const { points, title } = featured[index];
-    setPhoto(panel, frame, title);
+    index = (next + featuredFrames.length) % featuredFrames.length;
+    const frame = featuredFrames[index];
+    const { points, title, alt } = featured[index];
+    setPhoto(panel, frame, alt || title);
     draw(panel, frame, 'masks');
     const lines = svgNode('svg', { viewBox: '0 0 640 360' });
     markers.replaceChildren(lines);
@@ -161,8 +221,9 @@ function initFeatured() {
     }
     all('#filmstrip button').forEach((btn, i) => btn.setAttribute('aria-pressed', i === index));
     $('#feature-status').textContent = title;
+    $('#inspect-feature').href = explorerURL(frame, { category: 'featured', split: 50 });
   }
-  slides.forEach((frame, i) => {
+  featuredFrames.forEach((frame, i) => {
     $('#filmstrip').append(thumbnail(frame, featured[i].title, () => show(i)));
   });
   $('#feature-prev').onclick = () => show(index - 1);
@@ -184,11 +245,41 @@ function initExplorer() {
   const next = $('#next-image');
   const images = madPreview.images;
   const hidden = new Set();
+  const compare = $('#compare-frame');
+  const divider = $('#frame-divider');
+  const position = $('#split-position');
+  const manualLink = $('#frame-link');
+  const status = $('#link-status');
+  const exportButton = $('#annotation-save');
+  const note = $('#export-note');
+  exportButton.hidden = location.protocol === 'file:';
+  const noteText = exportButton.hidden ? 'Open the site over HTTP to download individual annotations.' : note.textContent;
   let filtered = images;
   let index = 0;
   let mode = 'both';
   let galleryStart = -1;
 
+  // A single filter includes database labels, object categories and linked clips.
+  const start = images.indexOf(featuredFrames[0]);
+  const filters = new Map([['all', images.slice(start).concat(images.slice(0, start))]]);
+  function addFilter(group, label, value, matches) {
+    if (!matches.length) return;
+    filters.set(value, matches);
+    group.append(new Option(label + ' (' + matches.length + ')', value));
+  }
+  addFilter(select, 'Featured frames', 'featured', featuredFrames);
+  const counts = node('optgroup');
+  counts.label = 'Hand count in clip';
+  for (const n of [1, 2]) {
+    addFilter(counts, n === 1 ? 'One hand' : 'Two hands', 'hands-' + n,
+      images.filter(f => madPreview.videos[f.video_id].hands === n));
+  }
+  const actions = node('optgroup');
+  actions.label = 'Action';
+  for (const name of [...new Set(images.map(f => madPreview.videos[f.video_id].action))].sort()) {
+    addFilter(actions, name, 'action-' + name, images.filter(f => madPreview.videos[f.video_id].action === name));
+  }
+  select.append(counts, actions);
   for (const [key, title] of Object.entries(roles)) {
     const group = node('optgroup');
     group.label = title;
@@ -196,41 +287,91 @@ function initExplorer() {
       .filter(id => madPreview.categories[id].role === key)
       .sort((a,b) => categoryName(a).localeCompare(categoryName(b)));
     for (const id of ids) {
-      const count = images.filter(frame => frame.annotations.some(a => a.category === +id)).length;
-      if (count) group.append(new Option(categoryName(id) + ' (' + count + ')', id));
+      addFilter(group, categoryName(id), id, images.filter(frame => frame.annotations.some(a => a.category === +id)));
     }
     if (group.children.length) select.append(group);
   }
+  const clips = node('optgroup');
+  clips.label = 'Source clip';
+  const ids = [...new Set(images.map(frame => frame.video_id))].sort((a, b) => a - b);
+  for (const id of ids) {
+    addFilter(clips, 'Clip ' + id, 'video-' + id, images.filter(f => f.video_id === id));
+  }
+  select.append(clips);
+
+  function viewLink() {
+    return explorerURL(filtered[index], {
+      mode, category: select.value, hidden: [...hidden],
+      split: divider.hidden ? null : position.value,
+    });
+  }
+
+  function viewChanged() {
+    status.textContent = '';
+    manualLink.hidden = true;
+    if (location.protocol !== 'file:' && location.hash === '#explore' && new URLSearchParams(location.search).has('frame')) {
+      history.replaceState(history.state, '', viewLink());
+    }
+  }
+
+  function setPosition() {
+    document.documentElement.style.setProperty('--split-at', position.value + '%');
+    position.setAttribute('aria-valuetext', position.value + '% original');
+  }
+
+  position.oninput = setPosition;
+  position.onchange = viewChanged;
+  compare.onclick = () => {
+    divider.hidden = !divider.hidden;
+    compare.setAttribute('aria-pressed', !divider.hidden);
+    viewChanged();
+  };
 
   function redraw() {
     const frame = filtered[index];
     draw(panel, frame, mode, hidden);
     all('#entities input').forEach((input, i) => {
-      input.disabled = mode === 'none' || (mode === 'boxes' && !frame.annotations[i].box.length);
+      const { box, path } = frame.annotations[i];
+      input.disabled = mode === 'none' || (mode === 'boxes' && !box.length) || (mode === 'masks' && !path);
     });
+    compare.disabled = !panel.querySelector('.overlay').childElementCount;
+    if (compare.disabled) divider.hidden = true;
+    compare.setAttribute('aria-pressed', !divider.hidden);
+    viewChanged();
   }
 
-  function show(i) {
+  function show(i, disabledLayers = []) {
     index = i;
     const frame = filtered[index];
     hidden.clear();
+    for (const layer of disabledLayers) {
+      if (Number.isInteger(layer) && layer >= 0 && layer < frame.annotations.length) hidden.add(layer);
+    }
+    note.textContent = noteText;
     setPhoto(panel, frame, 'Sample ' + frame.id + ' with ' +
       frame.annotations.map(a => categoryName(a.category)).join(', '));
     $('#frame-id').textContent = frame.id;
-    $('#frame-file').textContent = frame.file;
+    $('#frame-source').textContent = 'Clip ' + frame.video_id + ' · Frame ' + frame.frame_index;
+    setTuple($('#frame-tuple'), madPreview.videos[frame.video_id]);
+    $('#frame-file').textContent = frame.file_name;
     $('#frame-save').href = frameURL(frame);
     $('#image-counter').textContent = (index + 1) + ' / ' + filtered.length;
     prev.disabled = index === 0;
     next.disabled = index === filtered.length - 1;
     $('#entities').replaceChildren();
-    frame.annotations.forEach(({category}, n) => {
+    frame.annotations.forEach((annotation, n) => {
+      const { category } = annotation;
       const {role} = madPreview.categories[category];
       const label = node('label', undefined, 'entity');
-      const description = node('span', categoryName(category));
-      description.append(node('small', role === 'hands' ? 'Mask' : roles[role] + ' · Mask and box'));
+      const instances = frame.annotations.filter(item => item.category === category);
+      const suffix = instances.length > 1 ? ' · Layer ' + (instances.indexOf(annotation) + 1) : '';
+      const palm = annotation.side === 'left' ? 'Left palm' : 'Right palm';
+      const description = node('span', role === 'palm' ? palm : categoryName(category) + suffix);
+      const geometry = role === 'hands' ? 'Mask' : role === 'palm' ? 'Palm box' : roles[role] + ' · Mask and box';
+      description.append(node('small', geometry));
       const checkbox = node('input');
       checkbox.type = 'checkbox';
-      checkbox.checked = true;
+      checkbox.checked = !hidden.has(n);
       checkbox.onchange = () => {
         if (checkbox.checked) hidden.delete(n);
         else hidden.add(n);
@@ -250,12 +391,14 @@ function initExplorer() {
     all('#gallery button').forEach((btn, k) => btn.setAttribute('aria-pressed', start + k === index));
   }
 
-  select.value = 'all';
-  select.onchange = () => {
-    filtered = select.value === 'all' ? images :
-      images.filter(frame => frame.annotations.some(item => item.category === Number(select.value)));
+  function filter(category) {
+    select.value = category;
+    filtered = filters.get(category);
     galleryStart = -1;
     $('#random').disabled = filtered.length < 2;
+  }
+  select.onchange = () => {
+    filter(select.value);
     show(0);
   };
   choose('#overlays', ({mode: picked}) => {
@@ -268,40 +411,152 @@ function initExplorer() {
     const step = 1 + Math.floor(Math.random() * (filtered.length - 1));
     show((index + step) % filtered.length);
   };
-  show(images.findIndex(frame => frame.id === 10770));
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    const frame = images.find(item => String(item.id) === params.get('frame'));
+    const category = params.get('category');
+    filter(filters.get(category)?.includes(frame) ? category : 'all');
+    const buttons = all('#overlays button');
+    mode = (frame && buttons.find(btn => btn.dataset.mode === params.get('overlay'))?.dataset.mode) || 'both';
+    buttons.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.mode === mode));
+    const split = params.get('split');
+    divider.hidden = !frame || !/^([0-9]{1,2}|100)$/.test(split);
+    position.value = divider.hidden ? 50 : split;
+    setPosition();
+    const layers = frame && params.get('hidden') ? params.get('hidden').split(',').filter(Boolean).map(Number) : [];
+    show(frame ? filtered.indexOf(frame) : 0, layers);
+  }
+
+  function inspect(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || location.protocol === 'file:') return;
+    event.preventDefault();
+    history.pushState(null, '', event.currentTarget.href);
+    restore();
+    $('#filter-category').focus({ preventScroll: true });
+    $('#explore').scrollIntoView();
+  }
+  all('#inspect-feature, .clip-frames').forEach(link => { link.onclick = inspect; });
+  window.addEventListener('popstate', () => {
+    if (location.hash === '#explore') restore();
+  });
+  $('#copy-frame').onclick = async () => {
+    const url = viewLink().href;
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Link copied.';
+      manualLink.hidden = true;
+    } catch {
+      status.textContent = 'Select and copy this link.';
+      manualLink.value = url;
+      manualLink.hidden = false;
+      manualLink.select();
+    }
+  };
+
+  exportButton.onclick = async () => {
+    const frame = filtered[index];
+    exportButton.disabled = true;
+    note.textContent = 'Loading original annotations…';
+    try {
+      const annotations = await frameAnnotations(frame);
+      const categories = [...new Set(annotations.map(row => row.category_id))].map(id => {
+        const { role, ...source } = madPreview.categories[id];
+        return source;
+      });
+      const { range, annotations: previewLayers, ...image } = frame;
+      const images = [image];
+      const videos = [madPreview.videos[frame.video_id]];
+      saveText(frame.file_name.replace(/\.jpg$/i, '.json'), 'application/json', JSON.stringify({ images, annotations, categories, videos }));
+      if (frame === filtered[index]) {
+        const unique = new Set(annotations.map(row => row.id));
+        note.textContent = unique.size < annotations.length ?
+          'Some source IDs repeat. The JSON preserves all ' + annotations.length + ' records.' : noteText;
+      }
+    } catch {
+      if (frame === filtered[index]) note.textContent = 'Could not load the annotations. Try again or use the full sample under Resources.';
+    } finally {
+      exportButton.disabled = false;
+    }
+  };
+  restore();
 }
 
 function initVideo() {
-  const clips = [
-    ['GH016142(1)', 'Working with a spanner'],
-    ['GH012499', 'Measuring a computer case'],
-    ['GH017494', 'Using a cordless driver'],
-    ['GH010195', 'Measuring a surface'],
-    ['GH013456', 'Working on a computer case'],
-    ['GH013926', 'Using a screwdriver'],
-    ['GH016196', 'Working on a machine'],
-    ['GH016242', 'Hammering a board'],
-    ['GH016282', 'Measuring equipment'],
-    ['GOPR4110', 'Working on a washing machine'],
-    ['plier', 'Working with electronics'],
-    ['screwdriver(1)', 'Using a hand tool'],
-    ['uncover2hands', 'Removing a cover'],
-  ];
-  const video = $('#clip');
+  const pairs = madPreview.pairs;
+  const picker = $('#clip-picker');
+  const cards = all('.clip-card');
+  const players = all('.clip-card video');
+  const play = $('#play-pair');
+  const status = $('#pair-status');
+  const number = value => String(value).padStart(2, '0');
+  const playing = () => players.some(video => !video.paused && !video.ended);
+  const pause = () => players.forEach(video => video.pause());
   let index = 0;
-  function change(step) {
-    index = (index + step + clips.length) % clips.length;
-    const [name, title] = clips[index];
-    $('#clip-title').textContent = title;
-    $('#clip-number').textContent = 'Clip ' + String(index + 1).padStart(2, '0') + ' / ' + clips.length;
-    video.src = 'assets/videos/' + name + '_web.mp4';
-    video.play().catch(() => { /* The native play button remains available. */ });
+
+  pairs.forEach(([first], i) => {
+    const { action, device } = madPreview.videos[first];
+    picker.add(new Option(action + ' · ' + device, i));
+  });
+
+  function updatePlayback() {
+    play.querySelector('use').setAttribute('href', playing() ? '#i-pause' : '#i-play');
+    play.querySelector('span').textContent = playing() ? 'Pause both' : 'Play both';
   }
-  $('#clip-prev').onclick = () => change(-1);
-  $('#clip-next').onclick = () => change(1);
-  new IntersectionObserver(entries => {
-    if (!entries[0].isIntersecting) video.pause();
-  }).observe(video);
+
+  function showPair(next) {
+    pause();
+    index = (next + pairs.length) % pairs.length;
+    picker.value = index;
+    status.textContent = '';
+    $('#clip-number').textContent = 'Pair ' + number(index + 1) + ' / ' + number(pairs.length);
+    pairs[index].forEach((id, side) => {
+      const card = cards[side];
+      const clip = madPreview.videos[id];
+      const video = players[side];
+      const frames = madPreview.images.filter(frame => frame.video_id === id);
+      const link = card.querySelector('.clip-frames');
+      link.hidden = !frames.length;
+      if (frames.length) {
+        link.href = explorerURL(frames[0], { mode: 'both', category: 'video-' + id });
+        link.querySelector('span').textContent = 'Inspect ' + frames.length + ' frames';
+      }
+      video.poster = 'assets/samples/posters/mad-' + id + '.jpg';
+      video.src = 'assets/samples/videos/mad-' + id + '.mp4';
+      video.setAttribute('aria-label', clip.action + ', ' + clip.device + ', ' + (side ? 'two hands' : 'one hand'));
+      card.querySelector('.clip-id').textContent = 'Clip ' + id;
+      setTuple(card.querySelector('.clip-label'), clip);
+      card.querySelector('.clip-save').href = video.src;
+    });
+    updatePlayback();
+  }
+
+  for (const video of players) {
+    for (const event of ['play', 'pause', 'ended']) video.addEventListener(event, updatePlayback);
+    video.onerror = () => { status.textContent = 'Could not load this clip. Try the MP4 link.'; };
+  }
+  play.onclick = async () => {
+    if (playing()) return pause();
+    status.textContent = '';
+    const selected = index;
+    const restart = players.some(video => video.ended) ||
+      Math.abs(players[0].currentTime - players[1].currentTime) > 0.25;
+    if (restart) players.forEach(video => { video.currentTime = 0; });
+    try {
+      await Promise.all(players.map(video => video.play()));
+    } catch (error) {
+      if (selected === index && error.name !== 'AbortError') {
+        pause();
+        status.textContent = 'Use the play button on each video to play the clips individually.';
+      }
+    }
+  };
+  picker.onchange = () => showPair(Number(picker.value));
+  $('#clip-prev').onclick = () => showPair(index - 1);
+  $('#clip-next').onclick = () => showPair(index + 1);
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) pause();
+  }).observe($('#videos'));
+  showPair(0);
 }
 
 function bar(label, value, max = 100) {
@@ -314,7 +569,7 @@ function bar(label, value, max = 100) {
 function initCharts() {
   const charts = {
     coverage: ['Share of annotated frames containing each entity', 100,
-      [['Hands', 95.1], ['Active tool', 91.1], ['Device', 78.9], ['All three', 69.9]]],
+      [[roles.hands, 95.1], [roles.tool, 91.1], [roles.device, 78.9], ['All three', 69.9]]],
     hands: ['Share of clips by number of hands used', 100,
       [['One hand', 37.2], ['Two hands', 62.8]]],
     sites: ['Number of recording locations by setting', 5,
@@ -367,6 +622,15 @@ function initBenchmarks() {
   function render(key) {
     const [head, ...rows] = madResults[key];
     const paired = key === 'spatial';
+    $('#export-results').onclick = () => {
+      // Keep the displayed sort order. Give each Table 9 condition its own numeric column.
+      const data = paired ? [
+        [head[0], ...head.slice(1).flatMap(name => [name + ' (RGB)', name + ' (RGB + masks)'])],
+        ...rows.map(([model, ...scores]) => [model, ...scores.flatMap(score => score.split(' → '))]),
+      ] : [head, ...rows];
+      const csv = data.map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"').join(',')).join('\r\n');
+      saveText('MAD-' + key + '.csv', 'text/csv;charset=utf-8', csv + '\r\n');
+    };
     const max = head.map((_, i) => Math.max(...rows.map(row => Number(row[i]))));
     $('#result-caption').textContent = captions[key];
     $('#score-note').textContent = notes[key] ?? notes.recognition;
@@ -451,6 +715,11 @@ function initResources() {
       box.querySelector('img').src = image.src;
       box.querySelector('img').alt = image.alt;
       box.querySelector('.overlay').replaceWith(source.querySelector('.overlay').cloneNode(true));
+      const divider = source.querySelector('#frame-divider');
+      if (divider && !divider.hidden) {
+        box.querySelector('.frame').append(divider);
+        box.addEventListener('close', () => source.insertBefore(divider, btn), { once: true });
+      }
       box.showModal();
     };
   });

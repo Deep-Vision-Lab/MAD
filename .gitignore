@@ -41,3 +41,6 @@ assets/explore/images/
 # Original videos (keep only _web.mp4 compressed versions)
 assets/videos/*.mp4
 !assets/videos/*_web.mp4
+
+# Local archive of the static website
+/dist/MAD-web-preview.zip

@@ -1,12 +1,14 @@
-"""Build small, scalable SVG paths for the browser from the published COCO sample.
+"""Build the browser index from the paired videos and COCO-style frame sample.
 
 Run with Python 3 from any directory. Keep the research annotations untouched.
 """
 import json
 from collections import defaultdict
+from itertools import zip_longest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "assets" / "explore"
+ROOT = Path(__file__).resolve().parents[1] / "assets" / "samples"
+PREVIEW = ROOT.parent / "explore" / "preview.js"
 
 
 def simplify(points, tolerance=0.4):
@@ -30,6 +32,8 @@ def simplify(points, tolerance=0.4):
 
 
 def svg_path(polygon):
+    # COCO polygons are flattened [x1, y1, ...]. Keep subpixel accuracy here.
+    polygon = list(zip(polygon[::2], polygon[1::2]))
     points = simplify(polygon)
     if len(points) < 3:
         points = polygon
@@ -37,16 +41,51 @@ def svg_path(polygon):
     return f"M{coords}Z"
 
 
+def source_ranges(raw, rows):
+    """Locate complete annotation records in the original file for HTTP Range.
+
+    Some frames have interleaved records. Include the intervening bytes and
+    filter by image_id in the client. Other JSON serializations use full fetch.
+    """
+    ranges = {}
+    cursor = 0
+    for row in rows:
+        encoded = json.dumps(row).encode()
+        start = raw.find(encoded, cursor)
+        if start < 0:
+            return {}
+        cursor = start + len(encoded)
+        bounds = ranges.setdefault(row["image_id"], [start, None])
+        bounds[1] = cursor - 1  # HTTP byte ranges are inclusive.
+    return ranges
+
+
+def interleave(groups):
+    """Visit each group once per round, keeping the order within each group."""
+    return [item for batch in zip_longest(*groups) for item in batch if item is not None]
+
+
 def build():
-    data = json.loads((ROOT / "annotations_sample.json").read_bytes())
+    raw = (ROOT / "annotations.json").read_bytes()
+    labels = json.loads((ROOT / "labels.json").read_bytes())
+    videos = {video["id"]: video for video in labels["videos"]}
+    for pair in labels["pairs"]:
+        a, b = (videos[i] for i in pair)
+        assert (a["hands"], b["hands"]) == (1, 2)
+        assert all(a[k] == b[k] for k in ("action", "tool", "device"))
+        for clip in pair:
+            assert (ROOT / "videos" / f"mad-{clip}.mp4").is_file()
+            assert (ROOT / "posters" / f"mad-{clip}.jpg").is_file()
+    data = json.loads(raw)
+    ranges = source_ranges(raw, data["annotations"])
     annotations = defaultdict(list)
     used = set()
     for row in data["annotations"]:
         category = row["category_id"]
         used.add(category)
-        # Annotation IDs repeat in this sample. Keep each object's geometry.
         annotations[row["image_id"]].append({
             "category": category,
+            **({"side": row["side"]} if "side" in row else {}),
             "box": [round(v, 1) for v in row["bbox"]],
             "path": "".join(svg_path(p) for p in row["segmentation"]),
         })
@@ -54,20 +93,30 @@ def build():
     for item in data["categories"]:
         if item["id"] not in used:
             continue
-        role = "hands" if item["name"] == "hands" else item["supercategory"].lower()
-        assert role in ("hands", "tool", "device")
-        categories[item["id"]] = {"name": item["name"], "role": role}
+        role = item["supercategory"]
+        assert role in ("hands", "tool", "device", "palm", "other")
+        categories[item["id"]] = {**item, "role": role}
     assert len(categories) == len(used)
-    images = []
+    by_clip = defaultdict(list)
     for item in data["images"]:
         assert (item["width"], item["height"]) == (640, 360)
-        assert (ROOT / "images_sample" / item["file_name"]).is_file()
-        images.append({"id": item["id"], "file": item["file_name"],
-                       "annotations": annotations.pop(item["id"])})
+        assert (ROOT / "frames" / item["file_name"]).is_file()
+        assert item["video_id"] in videos
+        by_clip[item["video_id"]].append({
+            **item, "range": ranges.get(item["id"]),
+            "annotations": annotations.pop(item["id"]),
+        })
     assert not annotations
+    # Mix actions and clips in the gallery. Each clip still plays back in order.
+    by_action = defaultdict(list)
+    for clip, frames in by_clip.items():
+        frames.sort(key=lambda frame: frame["frame_index"])
+        by_action[videos[clip]["action"]].append(frames)
+    images = interleave(interleave(by_action.values()))
     # Classic script so the preview works over file:// as well as GitHub Pages.
-    payload = json.dumps({"categories": categories, "images": images}, separators=(",", ":"))
-    (ROOT / "preview.js").write_text(
+    payload = json.dumps({"categories": categories, "images": images,
+                          "videos": videos, "pairs": labels["pairs"]}, separators=(",", ":"))
+    PREVIEW.write_text(
         "// Generated by scripts/prepare_preview.py. Display only.\n"
         f"const madPreview = {payload};\n", encoding="utf8"
     )

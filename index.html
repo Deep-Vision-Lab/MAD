@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MAD: A New Dataset and Challenge for Maintenance Action Understanding</title>
   <meta name="description" content="Explore 10,000+ first-person maintenance clips, spatial annotations and research benchmarks for active tool and device detection, entity segmentation and action recognition.">
-  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://deep-vision-lab.github.io/MAD/">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/mad.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/explore/images_sample/GH016153_00138.jpg" as="image">
+  <link rel="preload" href="assets/samples/frames/mad-1956-00089.jpg" as="image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script defer src="assets/explore/preview.js"></script>
-  <script defer src="js/results.js"></script>
-  <script defer src="js/main.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=7dd0c175">
+  <script defer src="assets/explore/preview.js?v=cc935d54"></script>
+  <script defer src="js/results.js?v=b6b6662f"></script>
+  <script defer src="js/main.js?v=07df9773"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -37,6 +37,10 @@
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5-10 11"/></symbol>
     <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 6H4v7h4c0 3-1 4-4 5m16-12h-6v7h4c0 3-1 4-4 5"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l13 8-13 8Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M12 2v20M5.5 8v8M8.5 8v8"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 1 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 1 0 7 7l1.7-1.7"/></symbol>
   </svg>
   <header class="site-header">
     <nav class="wrap head" aria-label="Main">
@@ -56,15 +60,16 @@
     <section id="overview" class="wrap" aria-labelledby="title">
       <h1 id="title"><span>MAD:</span> A New Dataset and Challenge for <br>Maintenance Action Understanding</h1>
       <ul class="authors">
-        <li>Said Naamneh<sup>1*†</sup></li><li>Nour Atamni<sup>1†</sup></li><li>Boraq Madi<sup>3†</sup></li>
-        <li>Islam Amar<sup>1</sup></li><li>Loai Abdallah<sup>2</sup></li><li>Jihad El-Sana<sup>1</sup></li>
+        <li>Said Naamneh<sup>1</sup></li><li>Nour Atamni<sup>1</sup></li><li>Boraq Madi<sup>3</sup></li>
+        <li>Islam Amar<sup>1</sup></li><li>Loai Abdallah<sup>2,4</sup></li><li>Jihad El-Sana<sup>1</sup></li>
       </ul>
       <div class="affiliations">
         <span><sup>1</sup>Ben-Gurion University of the Negev</span>
         <span><sup>2</sup>Department of Information Systems, The Max Stern Yezreel Valley College</span>
         <span><sup>3</sup>The Academic College of Tel Aviv–Yaffo</span>
+        <span><sup>4</sup>Department of Computer Engineering, Faculty of Engineering and Natural Sciences, Fenerbahçe University, Istanbul 34758, Türkiye</span>
       </div>
-      <p class="credits"><span>† Equal contribution</span><span>* Corresponding author <a href="mailto:saeednaa@post.bgu.ac.il">saeednaa@post.bgu.ac.il</a></span></p>
+      <p class="credits"><span>Corresponding author <a href="mailto:saeednaa@post.bgu.ac.il">saeednaa@post.bgu.ac.il</a></span></p>
       <nav class="actions" aria-label="Research resources">
         <a id="pdf" hidden target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg> Paper</a>
         <a href="#videos"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg> Videos</a>
@@ -76,7 +81,7 @@
       <figure class="teaser">
         <div class="showcase" aria-label="Featured annotated frames" role="group">
           <div class="frame featured" id="feature-frame">
-            <img src="assets/explore/images_sample/GH016153_00138.jpg" alt="First-person view of a spanner on a vibratory plate" width="640" height="360" fetchpriority="high">
+            <img src="assets/samples/frames/mad-1956-00089.jpg" alt="Using a ratchet on a washing machine with a hammer, pliers and an adjustable wrench nearby" width="640" height="360" fetchpriority="high">
             <svg class="overlay" aria-hidden="true" viewBox="0 0 640 360"></svg>
             <div class="markers" aria-hidden="true"></div>
             <button class="glass expand" aria-label="Enlarge featured frame" data-enlarge="feature-frame"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
@@ -90,7 +95,9 @@
             </div>
           </div>
         </div>
-        <figcaption><strong id="feature-status" role="status">Adjustable spanner on a vibratory plate</strong>. MAD contains over 10,000 first-person clips. On a subset, masks trace the hands, active tool, and serviced device in every frame.</figcaption>
+        <figcaption><strong id="feature-status" role="status">Using a ratchet on a washing machine</strong>. The masks trace the hands, active tool, and serviced device. Other tools on the workbench remain unmarked.
+          <a id="inspect-feature" class="text-link" href="#explore">Inspect this frame <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+        </figcaption>
       </figure>
     </section>
     <noscript><p class="wrap">Enable JavaScript for interactive annotations, statistics, and benchmark tables.</p></noscript>
@@ -105,36 +112,47 @@
 
     <section class="section wrap" id="about" aria-labelledby="about-title">
       <h2 id="about-title">Maintenance Actions Dataset</h2>
-      <div class="split about-grid">
-        <div>
-          <h3>Egocentric video</h3>
-          <p>Each clip shows a single maintenance action from the wearer’s point of view. For example, the same screwdriver can tighten or loosen a screw. The direction of rotation tells the two actions apart.</p>
-          <p>We recorded 18 participants at 15 locations, including workshops, garages, industrial facilities, and outdoor service sites. Head-mounted GoPro cameras captured RGB video at 1920 × 1080 and 30 frames per second.</p>
-          <a class="text-link" href="#stats">View dataset statistics <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
-        </div>
-        <div class="player" id="videos">
-          <video id="clip" playsinline muted controls preload="metadata" aria-label="First-person maintenance sample video" src="assets/videos/GH016142(1)_web.mp4"></video>
-          <div class="between">
-            <div><strong id="clip-title">Working with a spanner</strong><span class="meta" id="clip-number" role="status">Clip 01 / 13</span></div>
-            <div class="arrows">
-              <button class="icon-btn" id="clip-prev" aria-label="Previous video"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
-              <button class="icon-btn" id="clip-next" aria-label="Next video"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
-            </div>
+      <p class="collection-intro">We recorded 18 participants at 15 locations, from home garages to industrial facilities. Each first-person clip shows a single maintenance action.</p>
+      <div id="videos" aria-labelledby="videos-title">
+        <h3 id="videos-title">Same action, different hand counts</h3>
+        <p>Each pair shows the same action, tool and device. Compare how the second hand changes the way the task is performed.</p>
+        <div class="pair-controls">
+          <div class="arrows">
+            <button class="icon-btn" id="clip-prev" aria-label="Previous video pair"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <label for="clip-picker" class="sr">Choose an action and device</label>
+            <select id="clip-picker"></select>
+            <button class="icon-btn" id="clip-next" aria-label="Next video pair"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
           </div>
+          <span id="clip-number" role="status"></span>
+          <button id="play-pair" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play both</span></button>
         </div>
-      </div>
-      <div class="label-examples split">
-        <div>
-          <h3>Four labels per clip</h3>
-          <p>Each clip identifies the action, tool, device, and number of hands involved. For hand-only actions, the tool field is empty.</p>
+        <div class="pair-grid">
+          <figure class="clip-card">
+            <div class="clip-heading"><strong>One hand</strong><span class="clip-id"></span></div>
+            <video id="clip" playsinline muted controls preload="none" aria-label="One-handed example"></video>
+            <figcaption>
+              <code class="clip-label"></code>
+              <div class="clip-links">
+                <a class="clip-frames text-link" href="#explore" hidden><svg class="icon" aria-hidden="true"><use href="#i-mask"/></svg><span></span></a>
+                <a class="clip-save text-link" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> MP4</a>
+              </div>
+            </figcaption>
+          </figure>
+          <figure class="clip-card">
+            <div class="clip-heading"><strong>Two hands</strong><span class="clip-id"></span></div>
+            <video id="clip2" playsinline muted controls preload="none" aria-label="Two-handed example"></video>
+            <figcaption>
+              <code class="clip-label"></code>
+              <div class="clip-links">
+                <a class="clip-frames text-link" href="#explore" hidden><svg class="icon" aria-hidden="true"><use href="#i-mask"/></svg><span></span></a>
+                <a class="clip-save text-link" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> MP4</a>
+              </div>
+            </figcaption>
+          </figure>
         </div>
-        <div class="examples">
-          <table aria-label="Two clip labels from Figure 3 of the paper">
-            <thead><tr><th>Verb</th><th>Tool</th><th>Device</th><th>Hands</th></tr></thead>
-            <tbody><tr><td>Measuring</td><td>Tape measure</td><td>PC</td><td>2</td></tr>
-              <tr><td>Unplug</td><td>None</td><td>Charger</td><td>1</td></tr></tbody>
-          </table>
-        </div>
+        <p class="hint" id="pair-status" role="status"></p>
+        <p class="tuple-key">The labels follow <code>&lt;action, tool, device, hand count&gt;</code>. <code>None</code> means no tool was used.</p>
+        <a class="text-link" href="assets/samples/video-labels.csv" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> Download all 20 clip labels, including components</a>
       </div>
       <div id="stats" class="stats-panel split">
         <div>
@@ -155,11 +173,11 @@
     <section class="section tinted" id="explore" aria-labelledby="explore-title">
       <div class="wrap">
         <h2 id="explore-title">Frame annotations</h2>
-        <p>Browse 300 sample frames. Filter by category and compare masks with bounding boxes.</p>
+        <p>Browse 505 frames from 45 videos. Solid outlines show segmentation masks and object boxes. Dashed outlines mark individual palms.</p>
         <div class="viewer">
           <div class="toolbar">
-            <label for="filter-category" class="sr">Filter frames by category</label>
-            <select id="filter-category"><option value="all">All categories</option></select>
+            <label for="filter-category" class="sr">Filter by hand count, action, object or source clip</label>
+            <select id="filter-category"><option value="all">All frames</option></select>
             <div class="segments" id="overlays" role="group" aria-label="Frame overlay">
               <button data-mode="both" aria-pressed="true">Both</button>
               <button data-mode="masks" aria-pressed="false">Masks</button>
@@ -168,30 +186,45 @@
             </div>
             <button class="btn small" id="random"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Random frame</button>
           </div>
+          <div class="frame-summary"><span id="frame-source"></span><code id="frame-tuple"></code></div>
           <div class="viewer-layout">
             <div>
               <div id="sample-frame" class="frame">
                 <img width="640" height="360" alt="Dataset sample" loading="lazy">
                 <svg class="overlay" aria-hidden="true" viewBox="0 0 640 360"></svg>
+                <div id="frame-divider" hidden>
+                  <input id="split-position" type="range" min="0" max="100" value="50" aria-label="Original image on the left, annotations on the right">
+                  <span class="divider-line" aria-hidden="true"><span>↔</span></span>
+                </div>
                 <button class="glass expand" aria-label="Enlarge sample frame" data-enlarge="sample-frame"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
               </div>
               <div class="frame-controls">
-                <button class="icon-btn" id="prev-image" aria-label="Previous sample"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
-                <span role="status" id="image-counter"></span>
-                <button class="icon-btn" id="next-image" aria-label="Next sample"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+                <button class="viewer-action" id="compare-frame" aria-label="Compare with original" aria-pressed="false" title="Compare with original"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg><span>Compare</span></button>
+                <div class="arrows">
+                  <button class="icon-btn" id="prev-image" aria-label="Previous sample"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <span role="status" id="image-counter"></span>
+                  <button class="icon-btn" id="next-image" aria-label="Next sample"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+                </div>
+                <button class="viewer-action" id="copy-frame" aria-label="Copy link to this view" title="Copy link to this view"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span>Copy link</span></button>
               </div>
+              <div id="link-status" role="status"></div>
+              <input id="frame-link" aria-label="Link to this view" type="text" readonly hidden>
               <div id="gallery" aria-label="Sample frames" role="group"></div>
             </div>
             <aside>
               <h3>Annotations</h3>
-              <p class="hint">Toggle individual annotations. Hands have masks only.</p>
+              <p class="hint">Toggle each layer. Palm boxes come from hand detections and hand masks.</p>
               <div id="entities"></div>
               <dl class="metadata">
                 <div><dt>Frame ID</dt><dd id="frame-id"></dd></div>
                 <div><dt>Resolution</dt><dd>640 × 360</dd></div>
                 <div><dt>File</dt><dd id="frame-file"></dd></div>
               </dl>
-              <a class="text-link" id="frame-save" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> Download frame</a>
+              <div class="frame-downloads">
+                <a class="text-link" id="frame-save" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> JPEG</a>
+                <button class="text-link" id="annotation-save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> COCO JSON</button>
+              </div>
+              <p class="hint" id="export-note" role="status">JSON includes all layers, even when hidden.</p>
             </aside>
           </div>
         </div>
@@ -205,6 +238,7 @@
             <li><strong>Verify frames</strong>Reviewers check each frame and correct individual masks.</li>
           </ol>
           <p>Across 3,444 frames from 23 clips, assisted and manual masks achieved an overall intersection over union (IoU) of 0.974.</p>
+          <p>The hand count is a label for the whole clip. We combined hand detections with the segmentation masks to locate individual palms. For this gallery, we selected frames where the number of valid palm boxes matches the clip label.</p>
           <a href="https://github.com/Deep-Vision-Lab/annotation-scheme" class="text-link" target="_blank" rel="noopener">Annotation code <svg class="icon external" aria-hidden="true"><use href="#i-external"/></svg></a>
         </details>
       </div>
@@ -243,7 +277,10 @@
         </div>
       </div>
       <figure class="result">
-        <figcaption id="result-caption" role="status"></figcaption>
+        <figcaption class="between">
+          <span id="result-caption" role="status"></span>
+          <button class="text-link" id="export-results"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> Download CSV</button>
+        </figcaption>
         <div class="scroll-table" role="region" aria-labelledby="result-caption" tabindex="0">
           <table id="scores" aria-labelledby="result-caption"></table>
         </div>
@@ -267,8 +304,8 @@
       <div class="wrap">
         <h2 id="resource-title">Data and annotation code</h2>
         <div class="resources">
-          <a href="https://github.com/Deep-Vision-Lab/MAD/tree/main/assets/explore/images_sample" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg> <span>Sample frames<small>300 JPEG images on GitHub</small></span><svg class="icon external" aria-hidden="true"><use href="#i-external"/></svg></a>
-          <a href="assets/explore/annotations_sample.json" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> <span>Sample annotations<small>COCO-style JSON · 24 MB</small></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+          <a href="assets/samples/labels.json" download><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg> <span>Video labels<small>Five fields for all sample videos</small></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+          <a id="sample-json" href="assets/samples/annotations.json" download><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> <span>Sample annotations<small>COCO-style JSON · 42 MB</small></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
           <a href="https://github.com/Deep-Vision-Lab/annotation-scheme" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> <span>Annotation pipeline<small>SAM 2 tools on GitHub</small></span><svg class="icon external" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
         <p class="availability">For full videos, clip labels, and benchmark splits, <a href="mailto:saeednaa@post.bgu.ac.il?subject=MAD%20dataset%20access">contact the corresponding author</a>.</p>
